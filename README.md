@@ -1,10 +1,45 @@
-# this-store项目手册
+# backend-ruoyi-template 项目手册
 
-## **我的小店**
+## 简要
+该项目为springboot模板项目(整合ruoyi)，目的是为了更快创建项目。该项目多出的名字需要替换为业务名
 
-* store-common 通用模块(非业务)
-* store-ruoyi ruoyi模块(公共管理后台)
-* store-app 业务模块
+## 使用注意事项
+* 先用git克隆https://github.com/2015Bing/backend-ruoyi-template.git项目下来
+* backend-ruoyi-template -> 替换成你的工程名字且主pom.xml里面的artifactId、name也需要替换
+* template-common、template-ruoyi、template-app -> 将template改成工程简称且主pom.xml的module也要相应变动
+* 所有pom.xml里面相关的groupId为com.template都也要做相应的变动
+* template-common、template-app项目的包名com.template同样要做相应变动
+* template-common的RequestLogAspect切面的包名也要做相应变动
+* template-common的CommonConstant的JSON_WHITELIST_STR变量值com.template也需要变动
+* template-app的logback.xml的backend-ruoyi-template也要相应变动成工程名字
+* template-app的application.yml的mybatis-plus配置中的com.template也要做相应变动
+* template-app的AppStarter的SpringBootApplication注解的com.template也需要变动
+* 修改完上面的事项后，再检查maven依赖，且启动项目看看是否可以正常启动
+
+## 技术栈
+
+| 技术           | 版本     |
+|--------------|--------|
+| JDK          | 1.8    |
+| Spring Boot  | 2.5.15 |
+| Maven        | 3.8+   |
+| Mybatis Plus | 3.5.1   |
+| Ruoyi        | 3.8.9   |
+
+## 支持的数据库
+
+- MySQL
+- Redis
+
+## 许可证
+
+MIT License
+
+## **java后端项目创建模板**
+
+* template-common 通用模块(非业务)
+* template-ruoyi ruoyi模块(公共管理后台)
+* template-app 业务模块
 
 ## **通用模块(非业务)包结构**
 **annotation** 自定义注解
