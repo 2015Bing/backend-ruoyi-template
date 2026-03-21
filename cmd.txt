@@ -1,0 +1,90 @@
+1.当前目录为工程目录寻找backend-ruoyi-template文件夹
+2.当backend-ruoyi-template文件夹且有一个pom.xml文件，则进入该项目根目录
+3.项目根目录下将所有pom.xml内容为backend-ruoyi-template替换成项目名
+4.项目根目录下将所有pom.xml里面相关的groupId为com.template的都需要改为com.项目简称
+5.项目根目录下将所有pom.xml里面dependencies、modules内容为template改为项目简称
+6.项目根目录下将template-common、template-app项目的包名com.template的都需要改为com.项目简称(以及所有类的包路径和文件路径)
+7.项目根目录下将template-common的RequestLogAspect内容@Pointcut("execution(public * com.template.controller.*.base.*.*Controller.*(..))")也需要变动
+8.项目根目录下将template-common的CommonConstant的JSON_WHITELIST_STR变量值com.template也需要变动
+9.项目根目录下将template-app的logback.xml的backend-ruoyi-template也要相应变动成工程名字
+10.项目根目录下将template-app的application.yml的mybatis-plus配置中的com.template也要做相应变动
+11.项目根目录下将template-app的AppStarter的SpringBootApplication注解的com.template也需要变动
+12.项目根目录下将template-common、template-app,template-ruoyi目录名的template也替换成项目简称
+13.项目根目录下保证pom.xml的完整性，且用maven校验是否可以编译通过。
+14.最后工程目录文件夹名为backend-ruoyi-template也改为项目名
+
+根据上面所列的步骤，将这个模板项目改为自己的项目,一定要注意别遗漏需要替换的项目。注意非法字符: '\ufeff',且要求写出完整Git Bash可用的命令
+可以参考此脚本：
+#!/bin/bash
+
+# ==========================================
+# 项目重命名自动化脚本 (Git Bash 适用)
+# ==========================================
+
+# 1. 请在这里修改为您自己的项目名称和项目简称
+NEW_PROJECT_NAME=$1
+NEW_SHORT_NAME=$2
+
+echo ">>> 开始执行项目重命名..."
+
+# 0. 清理所有的 BOM 字符 (\ufeff) 防止编译报错
+echo ">>> 清理 BOM 字符 (\\ufeff)..."
+find . -type f $ -name "*.java" -o -name "*.xml" -o -name "*.yml" -o -name "*.properties" -o -name "pom.xml" $ -exec sed -i '1s/^\xEF\xBB\xBF//' {} +
+
+# 1. 将项目所有 pom.xml 内容为 backend-ruoyi-template 替换成项目名
+echo ">>> 1. 替换 pom.xml 中的 backend-ruoyi-template 为 $NEW_PROJECT_NAME..."
+find . -name "pom.xml" -exec sed -i "s/backend-ruoyi-template/$NEW_PROJECT_NAME/g" {} +
+
+# 2. 将所有 pom.xml 里面相关的 groupId 为 com.template 的改为 com.项目简称
+echo ">>> 2. 替换 pom.xml 中的 groupId: com.template 为 com.$NEW_SHORT_NAME..."
+find . -name "pom.xml" -exec sed -i "s/<groupId>com.template<\/groupId>/<groupId>com.$NEW_SHORT_NAME<\/groupId>/g" {} +
+
+# 3. 将项目所有 pom.xml 里面 dependencies、modules 内容为 template 改为项目简称
+echo ">>> 3. 替换 pom.xml 中的 module 和 artifactId 依赖..."
+# 替换 module 名 (如 <module>template-common</module> -> <module>myproject-common</module>)
+find . -name "pom.xml" -exec sed -i "s/<module>template-/<module>$NEW_SHORT_NAME-/g" {} +
+# 替换 artifactId (如 <artifactId>template-common</artifactId> -> <artifactId>myproject-common</artifactId>)
+find . -name "pom.xml" -exec sed -i "s/<artifactId>template-/<artifactId>$NEW_SHORT_NAME-/g" {} +
+
+# 4-9. 全局替换代码文件内容中的 com.template
+# 这将同时解决您的第5步(RequestLogAspect)、第6步(CommonConstant)、第8步(application.yml)和第9步(AppStarter)
+echo ">>> 4~9. 替换 Java、XML、YML 等文件中的包路径 com.template 为 com.$NEW_SHORT_NAME..."
+find . -type f $ -name "*.java" -o -name "*.xml" -o -name "*.yml" -o -name "*.properties" $ -exec sed -i "s/com\.template/com\.$NEW_SHORT_NAME/g" {} +
+
+# 7. 针对 template-app 的 logback.xml 的 backend-ruoyi-template 替换成工程名字
+echo ">>> 7. 替换 logback.xml 中的 backend-ruoyi-template 为 $NEW_PROJECT_NAME..."
+find . -name "logback.xml" -exec sed -i "s/backend-ruoyi-template/$NEW_PROJECT_NAME/g" {} +
+
+# 4(续). 移动包的物理路径 (src/main/java/com/template -> src/main/java/com/项目简称)
+echo ">>> 修改包物理路径..."
+# 查找所有 com/template 目录并重命名
+for dir in $(find . -type d -path "*/src/*/java/com/template"); do
+    parent_dir=$(dirname "$dir")
+    new_dir="$parent_dir/$NEW_SHORT_NAME"
+    mv "$dir" "$new_dir"
+done
+
+# 10. 将 template-common、template-app、template-ruoyi 目录名的 template 替换成项目简称
+echo ">>> 10. 重命名模块目录 (template-* -> $NEW_SHORT_NAME-*)..."
+for dir in $(find . -maxdepth 1 -type d -name "template-*"); do
+    # 截取掉 ./ 前缀
+    dir_name=$(basename "$dir")
+    new_dir_name=$(echo "$dir_name" | sed "s/template-/$NEW_SHORT_NAME-/")
+    mv "$dir_name" "$new_dir_name"
+done
+
+echo ">>> 重命名操作全部完成！"
+
+# 最后：使用 maven 校验是否可以编译通过
+echo ">>> 开始执行 Maven 编译校验 (mvn clean compile)..."
+mvn clean compile
+
+if [ $? -eq 0 ]; then
+    echo "=================================================="
+    echo "🎉 恭喜！项目修改成功，且 Maven 编译通过！"
+    echo "=================================================="
+else
+    echo "=================================================="
+    echo "❌ Maven 编译失败，请向上查看报错信息手动微调代码。"
+    echo "=================================================="
+fi
