@@ -45,7 +45,7 @@ public class RequestLogAspect {
     @Resource
     private LogProperties logProperties;
 
-    @Pointcut("execution(public * com.template.controller.*.base.*.*Controller.*(..))")//切入点描述
+    @Pointcut("execution(public * com.template.controller.*.*.*Controller.*(..))")//切入点描述
     public void requestLog() {
     }
     
